@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>清风 · 音乐库</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f2c;--green:#006c54;--muted:#677771;--line:#e3e7e1;--paper:#fafbf7}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"Microsoft Yahei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select,a{cursor:pointer}button,a{border:0;background:none;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button{padding:9px 13px;border-radius:30px;white-space:nowrap}button:hover,a:hover{background:#889e9228}button:disabled{opacity:.5;cursor:wait}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+header,.bar,.controls,section,.seek,.tools,.brand,.mode{display:flex;align-items:center}
+header{height:76px;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 4vw}
+.brand{font-size:22px;font-weight:750;gap:10px}.brand small{font:600 11px system-ui;letter-spacing:3px;color:var(--green)}
+.brand svg{width:34px;height:34px;background:var(--green);padding:5px;color:white;border-radius:50%}
+.tools{gap:16px;color:var(--muted);font-size:13px}.tools a{padding:6px;border-radius:10px}
+select{max-width:26vw;border:0;background:transparent}
+#dot{width:8px;height:8px;border-radius:100%;background:#bc8156;margin-right:-10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,34%);gap:3.6vw;padding:3vh 4vw;height:calc(100dvh - 76px);max-width:1780px;margin:auto}
+article,aside{min-height:0;display:flex;flex-direction:column;min-width:0}
+.bar{justify-content:space-between;gap:10px;margin:4px 0 18px}
+h1{font-size:clamp(23px,2.4vw,36px);margin:0;letter-spacing:-1px}
+#count{font-size:14px;letter-spacing:0;margin-left:9px;color:var(--muted);font-weight:400}
+label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:24px;background:white;color:var(--muted);padding:9px 15px;max-width:48%}
+input[type=search]{width:100%;border:0;outline:none;font-size:14px;background:transparent}
+label:focus-within{border-color:var(--green)}
+section{gap:10px;margin-bottom:17px}section button{padding:10px 18px;font-size:14px;background:#e7efe8;color:var(--green);font-weight:600}
+.primary,.primary:hover{background:var(--green);color:white}.primary:hover{filter:brightness(1.15)}
+#locate{margin-left:auto;background:none;font-weight:400;padding:8px}
+.row{display:grid;grid-template-columns:38px minmax(0,1.5fr) minmax(0,1fr) 53px;gap:14px;align-items:center;text-align:left;padding:9px 12px;width:100%;border-radius:9px;min-height:62px;border-bottom:1px solid #e6e9e47a}
+.row span,.row b,.row small,h2,#artist{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.row b{font-weight:550}.row small,.row span,.head{color:var(--muted);font-size:13px}
+.row small{margin-top:2px}.head{min-height:38px;border-bottom:1px solid var(--line);border-radius:0}
+.row span:last-child,.seek{font-variant-numeric:tabular-nums;text-align:right}
+.row span:first-child{text-align:center}
+#songs,#lyric{overflow:auto;scrollbar-width:thin;scrollbar-color:#899d914f transparent;overscroll-behavior:contain}
+.row.on{background:#dceee4;color:var(--green)}.row.on span,.row.on small{color:var(--green)}
+aside{background:linear-gradient(150deg,#204d45,#112e2a 70%);color:white;border-radius:24px;position:relative;overflow:hidden;isolation:isolate;padding:0 26px 20px;box-shadow:0 12px 30px #173e301a}
+.hero{height:42%;min-height:110px;position:relative;margin:0 -26px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 15% 20%,#ceac79,#598e7e 48%,#214841 86%)}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 60%,#183c35)}
+#photo{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.disc{height:84%;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle,#ffe7ba 1%,#181c1d 1.4%,#ce704a 2% 14%,#e7aa68 14% 16%,#212727 16% 17%,transparent 17%),repeating-radial-gradient(#0000 0 2px,#fff1 2.5px 3px),conic-gradient(#11191a,#485352,#121616,#101314,#515656,#151818,#11191a);box-shadow:8px 12px 28px #12282188;position:absolute}
+.mode{position:absolute;justify-content:space-between;top:16px;left:16px;right:16px;z-index:2;font-size:12px}
+.mode>*{background:#142a25ad;padding:6px 11px;border-radius:20px}
+#credit{position:absolute;right:15px;bottom:10px;font-size:11px;z-index:2;max-width:80%;text-shadow:0 1px 2px #000}
+h2{font-size:24px;margin:14px 0 3px;flex:none}
+#artist{color:#b4d3c5;flex:none;font-size:14px}
+#lyric{flex:1;margin:14px 0;color:#c0d4ca;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+#lyric p{margin:0;padding:6px 0}#lyric p.hot{color:#ffdc98;font-weight:650;font-size:17px}
+#lyric.timed:before,#lyric.timed:after{content:'';height:40%;display:block}
+.seek{font-size:12px;color:#c7d9ce;gap:10px}
+input[type=range]{min-width:0;flex:1;accent-color:#f8d99e;height:5px;cursor:pointer}
+.controls{justify-content:space-between;margin-top:15px}
+.controls button{padding:10px}.controls svg{width:24px;height:24px}
+#toggle{background:#ffdea2;color:#163830;height:56px;width:56px}
+.active{color:#ffda96;background:#ffffff17}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#192e29;color:white;padding:10px 20px;border-radius:12px;z-index:10;max-width:88vw}
+[hidden]{display:none!important}
+@media(max-width:800px){
+header{height:56px}.brand small,.tools a,.row .album,.head,#locate svg{display:none}
+main{display:flex;flex-direction:column-reverse;gap:16px;height:calc(100dvh - 56px);padding:12px 4vw}
+aside{flex:none;height:180px;padding:12px 16px;border-radius:18px}
+.hero{position:absolute;inset:0;margin:0;height:100%;z-index:-1}
+.hero:after{background:linear-gradient(90deg,#0c2926ee,#12363080),linear-gradient(transparent,#0c2726aa)}
+.disc{right:-20px}.mode{top:12px;right:10px;left:auto}.mode span{display:none}
+h2{margin:0;font-size:18px;width:72%}#artist{max-width:75%;font-size:12px}
+#lyric{margin:3px 0;font-size:13px}#lyric p.hot{font-size:14px}
+.controls{margin-top:5px}#toggle{width:40px;height:40px}.controls svg{width:21px;height:21px}
+#credit{bottom:0;right:4px;font-size:9px;max-width:45%;max-height:14px}
+article{flex:1}.row{grid-template-columns:26px 1fr 44px;padding:7px;gap:9px;min-height:52px}
+.bar,section{margin:0 0 8px;gap:5px}section button{padding:7px 10px;font-size:13px}h1{font-size:21px}#count{font-size:12px;margin-left:4px}label{padding:7px 10px}
+aside.full{position:absolute;z-index:4;inset:60px 3vw 10px;height:auto}.full .hero{position:relative;height:40%;margin:-12px -16px 14px}.full .hero:after{background:linear-gradient(transparent,#14322d)}.full #lyric{font-size:16px}.full #lyric p.hot{font-size:18px}
+}
+@media(min-width:801px){aside.full .hero{height:72%}.full #lyric{display:none}.full #artist{margin-bottom:auto}.full .seek{margin-top:10px}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-16v18m5-14v10m4-8v6"/></svg>清风 <small>BREEZE</small></div>
+<div class="tools"><i id="dot"></i><select id="device" aria-label="播放器"></select><button id="online">联网图词</button><a href="/material/">原版 ↗</a></div></header>
+<main><article>
+<div class="bar"><h1>全部歌曲<span id="count"></span></h1><label><i data-i="search"></i><input id="search" type="search" placeholder="搜索歌名、歌手、专辑" aria-label="搜索"></label></div>
+<section><button id="all" class="primary"><i data-i="play"></i>播放全部</button><button id="mix"><i data-i="shuffle"></i>随机播放</button><button id="locate"><i data-i="locate"></i>定位当前</button></section>
+<div class="row head"><span>#</span>歌曲与歌手<span class="album">专辑</span><span>时长</span></div>
+<div id="songs">正在读取音乐库…</div></article>
+<aside><div class="hero"><div class="disc"></div><img id="photo" alt="" hidden><a id="credit" target="_blank" rel="noreferrer"></a></div>
+<div class="mode"><span id="state">正在连接</span><button id="switch">看写真</button></div>
+<h2 id="title">清风音乐</h2><div id="artist"></div><div id="lyric"></div>
+<div class="seek"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="进度"><span id="total">0:00</span></div>
+<div class="controls"><button id="shuffle" title="队列随机"><i data-i="shuffle"></i></button><button id="prev" title="上一首"><i data-i="prev"></i></button><button id="toggle" title="播放或暂停"></button><button id="next" title="下一首"><i data-i="next"></i></button><button id="loop" title="列表循环"><i data-i="repeat"></i></button></div></aside></main>
+<div id="notice" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), paths={
+ play:'M6 4L20 12 6 20Z',pause:'M7 5H10V19H7ZM14 5H17V19H14Z',prev:'M5 5V19M19 5L8 12 19 19Z',next:'M19 5V19M5 5L16 12 5 19Z',
+ shuffle:'M3 6H6C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6 18 9',
+ repeat:'M3 11V9Q3 5 7 5H20L17 2M20 5L17 8M21 13V15Q21 19 17 19H4L7 22M4 19L7 16',
+ search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',locate:'M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'" fill="'+(['play','pause','prev','next'].includes(k)?'currentColor':'none')+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(document.createRange().createContextualFragment(icon(i.dataset.i))));
+let library=[],list=[],s={},current='',timer,stamp=0,changing=false,busy=false,epoch=0,activeLine=-1,times=[],connected=false,loading=false;
+const fmt=n=>Math.floor((+n||0)/60)+':'+String(Math.floor((+n||0)%60)).padStart(2,'0');
+const say=msg=>{clearTimeout(timer);$('notice').textContent=msg;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,3500)};
+async function rpc(cmd,player=''){
+ const r=await fetch('/jsonrpc.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:1,method:'slim.request',params:[player,cmd]}),signal:AbortSignal.timeout(16000)});
+ const data=await r.json();if(!r.ok||!data.result||data.error)throw Error('音乐服务未响应');return data.result
+}
+async function read(tags){
+ const a=[];let start=0;
+ do{const r=await rpc(['titles',start,1000,'sort:title','tags:'+tags]);if(!r.titles_loop?.length)break;
+ a.push(...r.titles_loop);start=a.length;if(start>=r.count)break}while(true);
+ return a
+}
+async function refresh(){
+ if(loading)return;loading=true;
+ try{
+ const base=await read('ldj'),artists=new Map((await read('ad')).map(t=>[t.id,t.artist]));
+ library=base.map(t=>({...t,artist:artists.get(t.id)||'',title:t.title.trim()})).sort((a,b)=>a.title.localeCompare(b.title,'zh-CN',{numeric:true}));
+ render()
+ }catch{$('songs').textContent='曲库读取失败，点击重试';$('songs').onclick=refresh}finally{loading=false}
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase();list=library.filter(t=>[t.title,t.artist,t.album].join(' ').toLowerCase().includes(q));
+ $('count').textContent=list.length+' 首';const box=$('songs');box.onclick=null;
+ const frag=document.createDocumentFragment();
+ list.forEach((t,i)=>{let el=document.createElement('button');el.className='row';el.id='t'+t.id;
+ el.innerHTML='<span></span><div><b></b><small></small></div><span class="album"></span><span></span>';
+ el.children[0].textContent=i+1;el.querySelector('b').textContent=t.title;el.querySelector('small').textContent=t.artist||'未知歌手';el.children[2].textContent=t.album||'—';el.lastChild.textContent=fmt(t.duration);
+ el.onclick=()=>play(i,false);frag.append(el)});
+ box.replaceChildren(frag);if(!list.length)box.textContent=library.length?'没找到匹配的歌曲':'音乐库为空';box.scrollTop=0;mark()
+}
+function mark(){document.querySelector('.row.on')?.classList.remove('on');$('t'+current)?.classList.add('on')}
+$('search').oninput=render;
+$('locate').onclick=()=>{if(!$('t'+current)){$('search').value='';render()}const el=$('t'+current);if(el)el.scrollIntoView({block:'center'});else say('当前曲目不在本地库')};
+const dev=()=>$('device').value;
+async function devices(){
+ const a=(await rpc(['players',0,100])).players_loop?.filter(x=>+x.connected)||[];
+ const old=dev()||localStorage.breezeDevice;
+ $('device').replaceChildren(...a.map(x=>new Option(x.name,x.playerid)));
+ if(a.some(x=>x.playerid===old))$('device').value=old;
+ if(!dev())throw Error('尚未连接播放器')
+}
+$('device').onchange=()=>{localStorage.breezeDevice=dev();epoch++;sync()};
+async function act(fn){
+ if(busy)return;if(!dev())return say('等待播放器连接');busy=true;epoch++;
+ const id=dev();$('device').disabled=true;
+ try{await fn(cmd=>rpc(cmd,id))}catch{say('操作未完成，请检查数播连接')}
+ finally{busy=false;$('device').disabled=false;sync()}
+}
+function play(i,mix){
+ if(!list.length)return say('没有可播放的歌曲');
+ const ids=list.map(t=>t.id);
+ act(async send=>{
+ await send(['playlist','shuffle','0']);
+ await send(['playlist','repeat','0']);
+ await send(['playlistcontrol','cmd:load','track_id:'+ids.join(','),'play_index:'+i]);
+ if(mix)await send(['playlist','shuffle','1'])
+ })
+}
+$('all').onclick=()=>play(0,false);$('mix').onclick=()=>play(Math.floor(Math.random()*list.length),true);
+$('toggle').onclick=()=>s.playlist_tracks?act(send=>send(s.mode==='play'?['pause',1]:['play'])):play(0,false);
+for(const [id,n] of [['next','+1'],['prev','-1']])$(id).onclick=()=>act(send=>send(['playlist','index',n]));
+for(const [id,key,n] of [['shuffle','shuffle',1],['loop','repeat',2]])$(id).onclick=()=>act(send=>send(['playlist',key,+s['playlist '+key]?0:n]));
+$('seek').oninput=()=>{changing=true;$('elapsed').textContent=fmt(s.duration*$('seek').value/1000)};
+$('seek').onchange=()=>{changing=false;if(s.duration)act(send=>send(['time',Math.floor(s.duration*$('seek').value/1000)]))};
+$('seek').onpointercancel=()=>changing=false;
+let track={},online=localStorage.breezeOnline!=='off',version=0;
+const label=()=>{$('online').textContent=online?'联网图词 ✓':'图词已关';$('online').title='向 LRCLIB 和维基百科查询歌曲及歌手，可随时关闭'};
+label();$('online').onclick=()=>{online=!online;localStorage.breezeOnline=online?'on':'off';label();media(track)};
+$('switch').onclick=()=>{let expanded=document.querySelector('aside').classList.toggle('full');$('switch').textContent=expanded?'收起':'看写真'};
+const get=async url=>{let r=await fetch(url,{signal:AbortSignal.timeout(8500),credentials:'omit'});if(!r.ok)throw Error();return r.json()};
+async function photo(artist,v){
+ if(!artist)return;
+ const languages=/[\u3400-\u9fff]/.test(artist)?['zh','en']:['en','zh'];
+ for(const lang of languages)try{
+ const data=await get('https://'+lang+'.wikipedia.org/w/api.php?origin=*&action=query&format=json&formatversion=2&redirects=1&prop=pageimages%7Cpageprops&piprop=thumbnail%7Cname&pilicense=free&pithumbsize=800&titles='+encodeURIComponent(artist));
+ let p=data.query.pages[0];if(v!==version)return;
+ if(!p.thumbnail||p.pageprops?.disambiguation!==undefined||!['https://upload.wikimedia.org','https://thumb.wikimedia.org'].includes(new URL(p.thumbnail.source).origin))continue;
+ let img=new Image();img.src=p.thumbnail.source;await img.decode();if(v!==version)return;
+ $('photo').src=img.src;$('photo').hidden=false;$('credit').textContent='图片作者与许可 ↗';$('credit').href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.pageimage);return
+ }catch{}
+}
+async function lyrics(t,v){
+ const box=$('lyric'),name=t.title.replace(/^\s*\d{1,3}[.、 -]+/,'').replace(/\s*[(（【].*$/,'').trim()||t.title;
+ try{
+ const result=await get('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:t.artist}));
+ if(v!==version)return;
+ const best=result.filter(x=>Math.abs(x.duration-t.duration)<9).sort((a,b)=>Number(!!b.syncedLyrics)-Number(!!a.syncedLyrics)||Math.abs(a.duration-t.duration)-Math.abs(b.duration-t.duration))[0];
+ if(!best){box.textContent='暂无匹配歌词';return}
+ const lines=[];
+ for(const l of (best.syncedLyrics||'').split('\n')){
+ for(const m of l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g))lines.push([+m[1]*60+Number(m[2]),l.replace(/\[[^\]]+\]/g,'').trim()])}
+ lines.sort((a,b)=>a[0]-b[0]);times=lines.map(x=>x[0]);box.classList.toggle('timed',!!times.length);
+ const text=times.length?lines.map(x=>x[1]):(best.plainLyrics||'暂无歌词').split('\n');
+ box.replaceChildren(...text.map(x=>{const p=document.createElement('p');p.textContent=x||'♪';return p}));tick()
+ }catch{if(v===version)box.textContent='歌词服务暂时不可用'}
+}
+function media(t){
+ const v=++version;activeLine=-1;times=[];$('credit').textContent='';$('credit').removeAttribute('href');
+ const img=$('photo');img.hidden=true;img.removeAttribute('src');
+ if(t.coverart==='1'||t.artwork_track_id){img.onload=()=>img.hidden=false;img.onerror=()=>img.hidden=true;img.src='/music/'+encodeURIComponent(t.artwork_track_id||t.id)+'/cover_600x600.jpg'}
+ const box=$('lyric');box.className='';box.scrollTop=0;box.textContent='';
+ if(!t.title)return;
+ if(!online){box.textContent='在线歌词与写真已关闭';return}
+ if(!t.artist||/^(未知|无艺人名|Various Artists)/i.test(t.artist)){box.textContent='缺少歌手信息';return}
+ box.textContent='正在查找歌词…';photo(t.artist,v);lyrics(t,v)
+}
+function tick(){
+ const pos=Math.min(+s.duration||0,Number(s.time||0)+(s.mode==='play'&&connected?(Date.now()-stamp)/1000:0));
+ if(!changing){$('elapsed').textContent=fmt(pos);$('seek').value=s.duration?pos/s.duration*1000:0}
+ if(!times.length)return;
+ let i=times.findLastIndex(x=>x<=pos+.15);if(i===activeLine)return;
+ const box=$('lyric');box.children[activeLine]?.classList.remove('hot');activeLine=i;
+ const p=box.children[i];if(p){p.classList.add('hot');box.scrollTo({top:box.scrollTop+p.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.4,behavior:'smooth'})}
+}
+async function sync(){
+ if(busy)return;const e=epoch;
+ try{
+ if(!connected||!dev())await devices();
+ const z=await rpc(['status','-',1,'tags:aldjK'],dev());if(e!==epoch)return;
+ if(!+z.player_connected)throw Error('播放器已断开');
+ connected=true;s=z;stamp=Date.now();$('dot').style.background='#139769';
+ const t=z.playlist_loop?.[0]||{},key=t.id||t.title||'';
+ $('state').textContent=(s.mode==='play'?'正在播放':'已暂停')+' · '+(s.playlist_tracks?Number(s.playlist_cur_index)+1:0)+' / '+(s.playlist_tracks||0);
+ $('title').textContent=t.title||'选择一首歌';$('artist').textContent=[t.artist,t.album].filter(Boolean).join(' · ');
+ if(current!==key||track.title!==t.title){current=key;track=t;mark();media(t)}
+ $('total').textContent=fmt(s.duration);$('toggle').innerHTML=icon(s.mode==='play'?'pause':'play');
+ $('shuffle').classList.toggle('active',!!+s['playlist shuffle']);$('loop').classList.toggle('active',!!+s['playlist repeat']);tick()
+ }catch{if(e===epoch){connected=false;$('state').textContent='等待播放器连接';$('dot').style.background='#bc8156'}}
+}
+async function poll(){await sync();setTimeout(poll,document.hidden?12000:3000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){epoch++;sync()}});
+refresh();poll();setInterval(tick,300);
+</script></html>
+
